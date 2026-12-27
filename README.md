@@ -26,6 +26,10 @@ CampusTrack brings student registration, daily attendance and date-range reporti
 
 ---
 
+### CampusTrack 2.0 — Smart QR Attendance
+
+The next CampusTrack iteration is moving toward rotating classroom QR attendance: teachers open a time-limited session, the smartboard QR refreshes every 20 seconds, and students scan using their normal phone camera. Read the [v2 implementation specification](projects/campus-track/CAMPUS_TRACK_2_SPEC.md) for the workflow, architecture, security trade-offs and pilot milestones.
+
 ## The release rhythm
 
 New projects are added as the portfolio grows. The goal is consistency with quality: each project should work, explain itself clearly and give a reviewer something real to try.
