@@ -8,6 +8,16 @@ CampusTrack is a local-first student and attendance manager built as a complete 
 
 ---
 
+## CampusTrack 2.0 — Smart QR Attendance
+
+The next iteration adds teacher-controlled classroom attendance using a rotating QR code on a smartboard or projector. The agreed starting settings are a **10-minute attendance window** and **QR refresh every 20 seconds**. Students scan with their phone's normal camera; when already signed in, opening the CampusTrack link submits attendance automatically.
+
+The v2 implementation specification, token design, security model, limitations and pilot acceptance criteria are documented in [CampusTrack 2.0 specification](CAMPUS_TRACK_2_SPEC.md). QR rotation reduces the usefulness of old screenshots, but a currently valid QR can still be forwarded; the design therefore includes account/device checks, class-enrolment validation and duplicate prevention. QR alone cannot prove physical presence.
+
+The original local SQLite project below remains available as CampusTrack 1.0 while the v2 prototype is developed separately.
+
+---
+
 ## See it in action
 
 These original interface previews were created locally for this project using fictional student records. They are not downloaded stock images or internet screenshots.
