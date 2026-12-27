@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="CampusTrack student records and attendance manager"><title>CampusTrack — Student Management</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#dashboard"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Track</span></span></a>
+    <p class="nav-label">WORKSPACE</p>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#dashboard" data-page="dashboard" class="active"><span>◫</span> Dashboard</a>
+      <a href="#students" data-page="students"><span>♙</span> Students</a>
+      <a href="#attendance" data-page="attendance"><span>✓</span> Attendance</a>
+      <a href="#reports" data-page="reports"><span>▤</span> Reports</a>
+    </nav>
+    <div class="sidebar-note"><span class="note-dot"></span><div><strong>Local &amp; private</strong><small>Your records stay in your SQLite database.</small></div></div>
+    <div class="sidebar-footer">BCA PROJECT · PYTHON + SQLITE</div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><div><span class="eyebrow">STUDENT MANAGEMENT</span><h1 id="page-title">Dashboard</h1></div><div class="topbar-date" id="today-label"></div></header>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <section id="app-content" aria-live="polite"><div class="loading-card">Loading CampusTrack…</div></section>
+    <footer class="page-footer">CampusTrack <span>·</span> Built with Python, SQLite and vanilla JavaScript</footer>
+  </main>
+</div>
+<dialog id="student-dialog" class="student-dialog">
+  <form id="student-form" method="dialog">
+    <div class="dialog-heading"><div><span class="eyebrow">STUDENT RECORD</span><h2 id="dialog-title">Add student</h2></div><button class="icon-button" type="button" id="close-dialog" aria-label="Close">×</button></div>
+    <input type="hidden" id="student-id">
+    <div class="form-grid">
+      <div class="field"><label for="roll_no">Roll number *</label><input id="roll_no" name="roll_no" required maxlength="30" placeholder="e.g. BCA2026-001"></div>
+      <div class="field"><label for="name">Full name *</label><input id="name" name="name" required maxlength="100" placeholder="Student name"></div>
+      <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" maxlength="120" placeholder="student@example.com"></div>
+      <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" maxlength="20" placeholder="Optional"></div>
+      <div class="field"><label for="course">Course *</label><input id="course" name="course" required maxlength="80" placeholder="e.g. BCA"></div>
+      <div class="field"><label for="semester">Semester *</label><input id="semester" name="semester" type="number" min="1" max="12" required placeholder="1–12"></div>
+    </div>
+    <p class="form-error" id="form-error"></p>
+    <div class="form-actions"><button class="button secondary" type="button" id="cancel-dialog">Cancel</button><button class="button primary" type="submit" id="save-student">Save student</button></div>
+  </form>
+</dialog>
+<script src="/app.js" defer></script>
+</body></html>
