@@ -1,1 +1,31 @@
-# bca-projects
+# BCA Projects — Small builds. Real workflows. Working code.
+
+A growing portfolio of practical projects built to solve recognisable problems — not just fill a repository with unfinished demos.
+
+**Every project is designed to be runnable, documented and testable.** Each release includes source code, setup instructions, original interface visuals and tests where practical.
+
+---
+
+## Project 01 · CampusTrack
+
+### A clear record of every student, every day.
+
+> Roll call takes a minute. Finding the record should take even less.
+
+CampusTrack brings student registration, daily attendance and date-range reporting into one simple local-first web application. It uses Python and SQLite, so there is no database server or third-party Python package to install.
+
+![CampusTrack dashboard preview](projects/campus-track/screenshots/dashboard.svg)
+
+**[Explore CampusTrack: source, screenshots and setup guide](projects/campus-track/README.md)**
+
+- Create, search, edit and remove student records.
+- Mark daily Present/Absent status without duplicate date entries.
+- Review attendance totals and individual records across a date range.
+- Store data locally in SQLite; run with `python server.py`.
+- Nine integration tests cover the main backend workflows.
+
+---
+
+## The release rhythm
+
+New projects are added as the portfolio grows. The goal is consistency with quality: each project should work, explain itself clearly and give a reviewer something real to try.
