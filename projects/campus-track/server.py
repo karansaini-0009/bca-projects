@@ -67,10 +67,13 @@ def initialize_database(database_path: str | Path = DEFAULT_DATABASE) -> None:
 
 
 def valid_date(value: str) -> bool:
+    """Accept only real calendar dates in the API's documented YYYY-MM-DD format."""
+    if not isinstance(value, str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", value):
+        return False
     try:
         date.fromisoformat(value)
         return True
-    except (TypeError, ValueError):
+    except ValueError:
         return False
 
 
@@ -200,8 +203,7 @@ def create_handler(database_path: str | Path = DEFAULT_DATABASE):
                             pattern = f"%{term}%"
                             rows = db.execute(
                                 """SELECT id, roll_no, name, email, course, semester, phone
-                                   FROM students WHERE roll_no LIKE ? OR name LIKE ? OR course LI
-KE ?
+                                   FROM students WHERE roll_no LIKE ? OR name LIKE ? OR course LIKE ?
                                    ORDER BY name COLLATE NOCASE""", (pattern, pattern, pattern)
                             ).fetchall()
                         else:
@@ -299,10 +301,13 @@ KE ?
                         self.send_error_json("Each attendance record needs a valid student ID.")
                         return
                     status = record.get("status")
-                    if status not in ("Present", "Absent"):
-                        self.send_error_json("Attendance status must be Present or Absent.")
+                    if status not in ("Present", "Absent", None):
+                        self.send_error_json("Attendance status must be Present, Absent, or null to clear.")
                         return
                     validated_records.append((student_id, status))
+                if len({student_id for student_id, _status in validated_records}) != len(validated_records):
+                    self.send_error_json("Each student may appear only once in an attendance request.")
+                    return
                 try:
                     with db_session(db_path) as db:
                         for student_id, _status in validated_records:
@@ -311,12 +316,18 @@ KE ?
                                 self.send_error_json(f"Student {student_id} does not exist.", 404)
                                 return
                         for student_id, status in validated_records:
-                            db.execute(
-                                """INSERT INTO attendance (student_id, attendance_date, status)
-                                   VALUES (?, ?, ?) ON CONFLICT(student_id, attendance_date)
-                                   DO UPDATE SET status = excluded.status""",
-                                (student_id, selected_date, status)
-                            )
+                            if status is None:
+                                db.execute(
+                                    "DELETE FROM attendance WHERE student_id = ? AND attendance_date = ?",
+                                    (student_id, selected_date)
+                                )
+                            else:
+                                db.execute(
+                                    """INSERT INTO attendance (student_id, attendance_date, status)
+                                       VALUES (?, ?, ?) ON CONFLICT(student_id, attendance_date)
+                                       DO UPDATE SET status = excluded.status""",
+                                    (student_id, selected_date, status)
+                                )
                     self.send_json({"message": "Attendance saved.", "saved": len(validated_records)})
                 except sqlite3.Error:
                     self.send_error_json("A database error occurred while saving attendance.", 500)
