@@ -1,0 +1,49 @@
+name: CampusTrack checks
+
+on:
+  push:
+    paths:
+      - "projects/campus-track/**"
+      - ".github/workflows/campustrack-tests.yml"
+  pull_request:
+    paths:
+      - "projects/campus-track/**"
+      - ".github/workflows/campustrack-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    defaults:
+      run:
+        working-directory: projects/campus-track
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Compile Python files
+        run: python -m compileall -q server.py tests
+      - name: Run backend integration tests
+        run: python -m unittest discover -s tests -v
+
+  javascript-syntax:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/campus-track
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check frontend JavaScript syntax
+        run: node --check static/app.js
