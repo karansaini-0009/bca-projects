@@ -3,7 +3,8 @@ const title = document.getElementById('page-title');
 const dialog = document.getElementById('student-dialog');
 const studentForm = document.getElementById('student-form');
 const toastRegion = document.getElementById('toast-region');
-const today = new Date().toISOString().slice(0, 10);
+const now = new Date();
+const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
 
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api = async (url, options = {}) => {
@@ -61,7 +62,7 @@ async function renderAttendance(selectedDate = today) {
     '<section class="panel"><form id="attendance-date-form" class="date-toolbar"><div class="field compact"><label for="attendance-date">Attendance date</label><input id="attendance-date" type="date" value="'+esc(data.date)+'" required></div><button class="button secondary">Load date</button></form>'+
     (data.students.length ? '<form id="attendance-form"><div class="table-wrap"><table><thead><tr><th>Student</th><th>Roll number</th><th>Course</th><th>Attendance status</th></tr></thead><tbody>'+
     data.students.map((s) => '<tr><td><strong>'+esc(s.name)+'</strong></td><td>'+esc(s.roll_no)+'</td><td>'+esc(s.course)+'</td><td><select class="status-select" name="status_'+s.id+'" aria-label="Attendance for '+esc(s.name)+'"><option value="" '+(!s.status?'selected':'')+'>Not marked</option><option value="Present" '+(s.status==='Present'?'selected':'')+'>Present</option><option value="Absent" '+(s.status==='Absent'?'selected':'')+'>Absent</option></select></td></tr>').join('')+
-    '</tbody></table></div><div class="form-actions"><span class="muted">Unmarked students are skipped.</span><button class="button primary">Save attendance</button></div></form>' : empty('✓','No students to mark','Add student records before taking attendance.',''))+
+    '</tbody></table></div><div class="form-actions"><span class="muted">Unmarked students will be removed from saved attendance for this date.</span><button class="button primary">Save attendance</button></div></form>' : empty('✓','No students to mark','Add student records before taking attendance.',''))+
     '</section>';
 }
 async function renderReports(start = today, end = today) {
@@ -93,8 +94,12 @@ content.addEventListener('click', async (event) => {
   if (action === 'clear-search') { renderStudents(); return; }
   const edit = event.target.closest('[data-edit]');
   if (edit) {
-    const list = await api('/api/students');
-    openStudent(list.find((student) => student.id === Number(edit.dataset.edit)));
+    try {
+      const list = await api('/api/students');
+      const student = list.find((item) => item.id === Number(edit.dataset.edit));
+      if (!student) throw new Error('Student not found. Refresh the page and try again.');
+      openStudent(student);
+    } catch (error) { toast(error.message, 'error'); }
     return;
   }
   const remove = event.target.closest('[data-delete]');
@@ -110,7 +115,7 @@ content.addEventListener('submit', async (event) => {
     if (event.target.id === 'attendance-date-form') { renderAttendance(document.getElementById('attendance-date').value); return; }
     if (event.target.id === 'report-filter') { renderReports(document.getElementById('report-start').value,document.getElementById('report-end').value); return; }
     if (event.target.id === 'attendance-form') {
-      const records = Array.from(event.target.querySelectorAll('select')).filter((s)=>s.value).map((s)=>({student_id:Number(s.name.replace('status_','')),status:s.value}));
+      const records = Array.from(event.target.querySelectorAll('select')).map((s)=>({student_id:Number(s.name.replace('status_','')),status:s.value || null}));
       const result = await api('/api/attendance',{method:'POST',body:JSON.stringify({date:document.getElementById('attendance-date').value,records})});
       toast(result.message+' ('+result.saved+' records)'); renderAttendance(document.getElementById('attendance-date').value);
     }
