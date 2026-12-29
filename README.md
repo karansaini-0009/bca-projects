@@ -22,7 +22,7 @@ CampusTrack brings student registration, daily attendance and date-range reporti
 - Mark daily Present/Absent status without duplicate date entries.
 - Review attendance totals and individual records across a date range.
 - Store data locally in SQLite; run with `python server.py`.
-- Nine integration tests cover the main backend workflows.
+- Sixteen integration tests cover the main backend workflows, including strict date validation, attendance clearing and invalid requests. GitHub Actions checks Python 3.10–3.13 and JavaScript syntax.
 
 ---
 
