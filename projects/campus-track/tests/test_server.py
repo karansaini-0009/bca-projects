@@ -132,5 +132,80 @@ class CampusTrackApiTests(unittest.TestCase):
         self.assertIn("valid date range", error["error"])
 
 
+
+    def test_course_search_works(self):
+        self.add_student()
+        status, students = self.request("/api/students?q=BCA")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(students), 1)
+        self.assertEqual(students[0]["course"], "BCA")
+
+    def test_attendance_can_be_cleared(self):
+        _, created = self.add_student()
+        student_id = created["id"]
+        payload = {"date": "2026-12-27", "records": [{"student_id": student_id, "status": "Present"}]}
+        self.assertEqual(self.request("/api/attendance", "POST", payload)[0], 200)
+        payload["records"][0]["status"] = None
+        status, result = self.request("/api/attendance", "POST", payload)
+        self.assertEqual(status, 200)
+        self.assertEqual(result["saved"], 1)
+        _, attendance = self.request("/api/attendance?date=2026-12-27")
+        self.assertIsNone(attendance["students"][0]["status"])
+        _, report = self.request("/api/reports?start_date=2026-12-27&end_date=2026-12-27")
+        self.assertEqual(report["records"], [])
+
+    def test_non_canonical_and_impossible_dates_are_rejected(self):
+        for invalid_date in ("20261227", "2026-2-07", "2026-02-30", "27-12-2026"):
+            with self.subTest(invalid_date=invalid_date):
+                status, error = self.request(f"/api/attendance?date={invalid_date}")
+                self.assertEqual(status, 400)
+                self.assertIn("valid attendance date", error["error"])
+        status, error = self.request(
+            "/api/reports?start_date=20261227&end_date=2026-12-27"
+        )
+        self.assertEqual(status, 400)
+
+    def test_duplicate_student_ids_in_attendance_request_are_rejected(self):
+        _, created = self.add_student()
+        student_id = created["id"]
+        payload = {
+            "date": "2026-12-27",
+            "records": [
+                {"student_id": student_id, "status": "Present"},
+                {"student_id": student_id, "status": "Absent"},
+            ],
+        }
+        status, error = self.request("/api/attendance", "POST", payload)
+        self.assertEqual(status, 400)
+        self.assertIn("only once", error["error"])
+        _, attendance = self.request("/api/attendance?date=2026-12-27")
+        self.assertIsNone(attendance["students"][0]["status"])
+
+    def test_unknown_student_in_attendance_request_is_rejected(self):
+        status, error = self.request(
+            "/api/attendance",
+            "POST",
+            {"date": "2026-12-27", "records": [{"student_id": 99999, "status": "Present"}]},
+        )
+        self.assertEqual(status, 404)
+        self.assertIn("does not exist", error["error"])
+
+    def test_malformed_json_is_rejected_cleanly(self):
+        request = urllib.request.Request(
+            self.base_url + "/api/students",
+            data=b'{"roll_no":',
+            method="POST",
+            headers={"Content-Type": "application/json"},
+        )
+        with self.assertRaises(urllib.error.HTTPError) as raised:
+            urllib.request.urlopen(request, timeout=3)
+        self.assertEqual(raised.exception.code, 400)
+        self.assertIn("valid JSON", json.loads(raised.exception.read())["error"])
+
+    def test_empty_student_payload_returns_validation_error(self):
+        status, error = self.request("/api/students", "POST", {})
+        self.assertEqual(status, 400)
+        self.assertIn("Roll No is required", error["error"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
