@@ -124,7 +124,7 @@ def create_handler(database_path: str | Path = DEFAULT_DATABASE):
 
         def send_json(self, data: Any, status: int = 200) -> None:
             body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-            send_bytes(body, "application/json; charset=utf-8", status)
+            self.send_bytes(body, "application/json; charset=utf-8", status)
 
 
         def send_error_json(self, message: str, status: int = 400) -> None:
