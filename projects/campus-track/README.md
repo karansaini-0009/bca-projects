@@ -86,9 +86,7 @@ On Windows, `py server.py` also works when the Python launcher is installed. On 
 python -m unittest discover -s tests -v
 ```
 
-The tests start a temporary local HTTP server and use a temporary SQLite database. They cover the home page, dashboard, student creation/search/update, duplicate and invalid input handling, attendance save/update, reporting, deletion and date-range validation.
-
-**Current test result: 9 tests passing.**
+The 16 integration tests start a temporary local HTTP server and use a temporary SQLite database. They cover the home page, dashboard, student creation/search/update, duplicate and invalid input handling, attendance save/update/clearing, reporting, deletion, strict date validation, malformed JSON and invalid attendance requests. GitHub Actions runs the Python suite on Python 3.10–3.13 and checks frontend JavaScript syntax with Node.js.
 
 ## How it is built
 
