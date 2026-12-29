@@ -68,7 +68,7 @@ def initialize_database(database_path: str | Path = DEFAULT_DATABASE) -> None:
 
 def valid_date(value: str) -> bool:
     """Accept only real calendar dates in the API's documented YYYY-MM-DD format."""
-    if not isinstance(value, str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         return False
     try:
         date.fromisoformat(value)
