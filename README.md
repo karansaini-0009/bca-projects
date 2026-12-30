@@ -30,6 +30,26 @@ CampusTrack brings student registration, daily attendance and date-range reporti
 
 The next CampusTrack iteration is moving toward rotating classroom QR attendance: teachers open a time-limited session, the smartboard QR refreshes every 20 seconds, and students scan using their normal phone camera. Read the [v2 implementation specification](projects/campus-track/CAMPUS_TRACK_2_SPEC.md) for the workflow, architecture, security trade-offs and pilot milestones.
 
+---
+
+## Project 02 · SkillShare Ledger
+
+### Small skills. Big possibilities.
+
+A community workshop board where people can publish beginner-friendly sessions, discover practical skills and reserve seats. SkillShare Ledger pairs a lightweight Python HTTP/JSON backend with SQLite and a responsive browser interface—without third-party Python dependencies.
+
+![SkillShare Ledger preview](projects/skillshare-ledger/screenshots/home-preview.svg)
+
+**[Explore SkillShare Ledger: source, preview and setup guide](projects/skillshare-ledger/README.md)**
+
+- Browse and search workshops by title, host or category.
+- Publish a workshop with a date, description and seat limit.
+- Reserve seats with server-side capacity checks to prevent overbooking.
+- Store sessions persistently in SQLite and load fictional demo records on first run.
+- Eight automated unit tests cover creation, validation, booking, missing records and capacity rules.
+
+---
+
 ## The release rhythm
 
 New projects are added as the portfolio grows. The goal is consistency with quality: each project should work, explain itself clearly and give a reviewer something real to try.
