@@ -50,6 +50,23 @@ A community workshop board where people can publish beginner-friendly sessions, 
 
 ---
 
+## Project 03 · PantryPilot
+
+### Your stock, in good shape.
+
+A local-first inventory desk for a small shop, club room or shared pantry. Track quantities, search items, spot low stock and adjust counts with server-side validation. Built with Python's standard library and SQLite.
+
+![PantryPilot interface preview](projects/pantry-pilot/screenshots/dashboard-preview.svg)
+
+**[Explore PantryPilot: source, preview and setup guide](projects/pantry-pilot/README.md)**
+
+- Add and search inventory by name or category.
+- Set minimum stock levels and flag items that need attention.
+- Adjust quantities while preventing negative stock and duplicate item names.
+- Five automated tests cover searching, duplicate handling, stock adjustment, validation and missing items.
+
+---
+
 ## The release rhythm
 
 New projects are added as the portfolio grows. The goal is consistency with quality: each project should work, explain itself clearly and give a reviewer something real to try.

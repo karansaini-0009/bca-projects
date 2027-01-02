@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+pantry.sqlite3
+*.db
+.pytest_cache/
+.coverage
